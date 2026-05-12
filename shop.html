@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shop &mdash; MIMIC</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css"/></head>
+<body>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <button class="mobile-close" id="mobileClose">&#x2715;</button>
+    <a href="index.html">Home</a>
+    <a href="shop.html">Shop</a>
+    <a href="index.html#about">About</a>
+    <a href="index.html#services">Services</a>
+    <a href="login.html">Login</a>
+  </div>
+
+  <nav>
+    <a href="index.html" class="logo">MIMI<span>C</span></a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="shop.html" class="active">Shop</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#services">Services</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="cart.html" class="nav-cart-btn">
+        &#128722; Cart
+        <span class="cart-count hidden" id="cartCount">0</span>
+      </a>
+      <a href="login.html" class="nav-btn">Login</a>
+    </div>
+    <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+  </nav>
+
+  <div class="shop-header">
+    <div>
+      <p class="sec-label">Our Collection</p>
+      <h2 class="sec-title" style="margin-bottom:0;">All Products</h2>
+    </div>
+    <div class="shop-filters">
+      <button class="filter-btn active" data-cat="All">All</button>
+      <button class="filter-btn" data-cat="Tops">Tops</button>
+      <button class="filter-btn" data-cat="Bottoms">Bottoms</button>
+      <button class="filter-btn" data-cat="Dresses">Dresses</button>
+      <button class="filter-btn" data-cat="Outerwear">Outerwear</button>
+      <button class="filter-btn" data-cat="Accessories">Accessories</button>
+      <button class="filter-btn" data-cat="Sets">Sets</button>
+    </div>
+  </div>
+
+  <div class="shop-grid" id="shopGrid"></div>
+
+  <footer>
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">MIMI<span>C</span></a>
+        <p>A student-built fashion store. Simple, affordable, and built with care.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul>
+          <li><a href="shop.html">New Arrivals</a></li>
+          <li><a href="shop.html">Women's</a></li>
+          <li><a href="shop.html">Men's</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="index.html#about">About Us</a></li>
+          <li><a href="index.html#services">Services</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Help</h4>
+        <ul>
+          <li><a href="cart.html">Cart</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 MIMIC. All rights reserved.</span>
+      <span>Made by Vansh &amp; Sabir &#9825;</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    function renderGrid(list) {
+      var grid = document.getElementById("shopGrid");
+      grid.innerHTML = "";
+      list.forEach(function(p) {
+        var card = document.createElement("div");
+        card.className = "p-card";
+        card.innerHTML =
+          '<div class="p-img" style="background:' + p.bg + ';"></div>' +
+          '<div class="p-info">' +
+            '<div class="p-cat">' + p.cat + '</div>' +
+            '<div class="p-name">' + p.name + '</div>' +
+            '<div class="p-bottom">' +
+              '<span class="p-price">&#8377;' + p.price.toLocaleString("en-IN") +
+              (p.oldPrice ? ' <s>&#8377;' + p.oldPrice.toLocaleString("en-IN") + '</s>' : '') + '</span>' +
+              '<button class="p-add">Add</button>' +
+            '</div>' +
+          '</div>';
+        card.querySelector(".p-img").addEventListener("click", function() {
+          localStorage.setItem("detailProductId", p.id);
+          window.location.href = "product-detail.html";
+        });
+        card.querySelector(".p-name").addEventListener("click", function() {
+          localStorage.setItem("detailProductId", p.id);
+          window.location.href = "product-detail.html";
+        });
+        card.querySelector(".p-add").addEventListener("click", function(e) {
+          e.stopPropagation();
+          addToCart(p.id, null);
+          this.textContent = "Added";
+          this.classList.add("added");
+          var btn = this;
+          setTimeout(function() { btn.textContent = "Add"; btn.classList.remove("added"); }, 1500);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(function(btn) {
+      btn.addEventListener("click", function() {
+        document.querySelectorAll(".filter-btn").forEach(function(b) { b.classList.remove("active"); });
+        this.classList.add("active");
+        var cat = this.dataset.cat;
+        var filtered = cat === "All" ? products : products.filter(function(p) { return p.cat === cat; });
+        renderGrid(filtered);
+      });
+    });
+
+    document.addEventListener("DOMContentLoaded", function() { renderGrid(products); });
+  </script>
+</body>
+</html>
